@@ -44,8 +44,6 @@ public class CategoryServiceImpl implements CategoryService {
                 .builder()
                 .id(id)
                 .status(status)
-                .updateTime(LocalDateTime.now())
-                .updateUser(BaseContext.getCurrentId())
                 .build();
         categoryMapper.update(cat);
     }
@@ -54,10 +52,6 @@ public class CategoryServiceImpl implements CategoryService {
     public void save(CategoryDTO categoryDTO) {
         Category cat = new Category();
         BeanUtils.copyProperties(categoryDTO,cat);
-        cat.setCreateTime(LocalDateTime.now());
-        cat.setCreateUser(BaseContext.getCurrentId());
-        cat.setUpdateTime(LocalDateTime.now());
-        cat.setUpdateUser(BaseContext.getCurrentId());
         categoryMapper.insert(cat);
     }
 
@@ -80,8 +74,6 @@ public class CategoryServiceImpl implements CategoryService {
     public void updateCategory(CategoryDTO categoryDTO) {
         Category cat = new Category();
         BeanUtils.copyProperties(categoryDTO,cat);
-        cat.setUpdateTime(LocalDateTime.now());
-        cat.setUpdateUser(BaseContext.getCurrentId());
         categoryMapper.update(cat);
     }
 }
