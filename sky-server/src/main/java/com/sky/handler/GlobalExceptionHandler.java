@@ -5,11 +5,9 @@ import com.sky.exception.BaseException;
 import com.sky.handler.exception.DeletionNotAllowedException;
 import com.sky.result.Result;
 import lombok.extern.slf4j.Slf4j;
-import org.aspectj.bridge.Message;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
 
 /**
