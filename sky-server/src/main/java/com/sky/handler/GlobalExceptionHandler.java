@@ -2,6 +2,7 @@ package com.sky.handler;
 
 import com.sky.constant.MessageConstant;
 import com.sky.exception.BaseException;
+import com.sky.handler.exception.DeletionNotAllowedException;
 import com.sky.result.Result;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.bridge.Message;
@@ -37,6 +38,11 @@ public class GlobalExceptionHandler {
             return Result.error(res);
         }
         else return Result.error(MessageConstant.UNKNOWN_ERROR);
+    }
+    @ExceptionHandler
+    public Result categoryNotNullException(DeletionNotAllowedException categoryNotNullException){
+        String message = categoryNotNullException.getMessage();
+        return Result.error(message);
     }
 
 }

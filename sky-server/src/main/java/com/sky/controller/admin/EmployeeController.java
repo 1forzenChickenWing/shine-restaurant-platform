@@ -14,6 +14,7 @@ import com.sky.utils.JwtUtil;
 import com.sky.vo.EmployeeLoginVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.models.auth.In;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -88,8 +89,30 @@ public class EmployeeController {
     @GetMapping("/page")
     @ApiOperation("员工分页查询")
     public Result queryByPage(EmployeePageQueryDTO employeePageQueryDTO){
-        log.info("员工分页查询参数为：{}",employeePageQueryDTO);
+        log.info
+                ("员工分页查询参数为：{}",employeePageQueryDTO);
         PageResult pres = employeeService.queryByPage(employeePageQueryDTO);
         return Result.success(pres);
+    }
+    @PostMapping("status/{status}")
+    @ApiOperation("启用禁用员工")
+    public Result startOrStop(@PathVariable Integer status, Long id){
+        if(status == 0)log.info("禁用员工id:{}",id);
+        if(status == 1)log.info("启用员工id:{}",id);
+        employeeService.startOrStop(status,id);
+        return Result.success();
+    }
+    @GetMapping("/{id}")
+    @ApiOperation("查询员工信息")
+    public Result<Employee> queryById(@PathVariable Integer id){
+        log.info("查询员工id:{}",id);
+        Employee employee = employeeService.queryById(id);
+        return Result.success(employee);
+    }
+    @PutMapping
+    @ApiOperation("编辑员工信息")
+    public Result editEmployee(@RequestBody EmployeeDTO employeeDTO){
+        employeeService.editEmployee(employeeDTO);
+        return Result.success();
     }
 }

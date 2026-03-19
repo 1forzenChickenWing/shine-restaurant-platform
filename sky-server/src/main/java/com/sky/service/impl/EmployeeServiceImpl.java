@@ -47,6 +47,33 @@ public class EmployeeServiceImpl implements EmployeeService {
         return new PageResult(page1.getTotal(),page1.getResult());
     }
 
+    @Override
+    public void startOrStop(Integer status, Long id) {
+        Employee employee = Employee.builder()
+                .status(status)
+                .id(id)
+                .updateTime(LocalDateTime.now())
+                .updateUser(BaseContext.getCurrentId())
+                .build();
+        employeeMapper.update(employee);
+    }
+
+    @Override
+    public Employee queryById(Integer id) {
+        Employee employee = employeeMapper.queryById(id);
+        employee.setPassword("*****");
+        return employee;
+    }
+
+    @Override
+    public void editEmployee(EmployeeDTO employeeDTO) {
+        Employee emp = new Employee();
+        BeanUtils.copyProperties(employeeDTO,emp);
+        emp.setUpdateTime(LocalDateTime.now());
+        emp.setUpdateUser(BaseContext.getCurrentId());
+        employeeMapper.update(emp);
+    }
+
     @Autowired
     private EmployeeMapper employeeMapper;
 

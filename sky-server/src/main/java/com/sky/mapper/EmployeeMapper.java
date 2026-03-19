@@ -1,7 +1,9 @@
 package com.sky.mapper;
 
 import com.github.pagehelper.Page;
+import com.sky.dto.EmployeeDTO;
 import com.sky.entity.Employee;
+import io.swagger.models.auth.In;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
@@ -21,4 +23,10 @@ public interface EmployeeMapper {
     void save(Employee employee);
 
     Page<Employee> queryByPage(String name);
+
+    void update(Employee employee);
+    @Select("select id, name, username, password, phone, sex," +
+            " id_number, status, create_time, update_time, create_user, " +
+            "update_user from employee where id  = #{id}")
+    Employee queryById(Integer id);
 }

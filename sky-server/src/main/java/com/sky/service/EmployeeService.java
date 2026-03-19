@@ -17,4 +17,10 @@ public interface EmployeeService {
     void save(EmployeeDTO employeeDTO);
 
     PageResult queryByPage(EmployeePageQueryDTO employeePageQueryDTO);
+
+    void startOrStop(Integer status, Long id);
+
+    Employee queryById(Integer id);
+
+    void editEmployee(EmployeeDTO employeeDTO);
 }
