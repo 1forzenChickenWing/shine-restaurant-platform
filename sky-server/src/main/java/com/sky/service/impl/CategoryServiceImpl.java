@@ -59,7 +59,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     public void deleteById(Integer id) throws Exception {
-        if(dishMapper.queryByCatId(id) !=0)
+        if(dishMapper.queryCountByCatId(id) !=0)
             throw new DeletionNotAllowedException(MessageConstant.CATEGORY_BE_RELATED_BY_DISH);
         if(setmealMapper.queryByCatId(id) !=0)
             throw new DeletionNotAllowedException(MessageConstant.CATEGORY_BE_RELATED_BY_SETMEAL);

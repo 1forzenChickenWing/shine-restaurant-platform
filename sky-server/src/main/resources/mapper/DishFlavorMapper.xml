@@ -8,4 +8,10 @@
             #{it}
         </foreach>
     </delete>
+    <insert id="insert" >
+        insert into dish_flavor (dish_id, name, value) values
+        <foreach collection="flavors" item="it" separator=",">
+            (#{it.dishId},#{it.name},#{it.value})
+        </foreach>
+    </insert>
 </mapper>

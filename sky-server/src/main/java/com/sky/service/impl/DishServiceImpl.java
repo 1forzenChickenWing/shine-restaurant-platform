@@ -6,6 +6,7 @@ import com.sky.constant.MessageConstant;
 import com.sky.constant.StatusConstant;
 import com.sky.dto.DishDTO;
 import com.sky.dto.DishPageQueryDTO;
+import com.sky.entity.Category;
 import com.sky.entity.Dish;
 import com.sky.entity.DishFlavor;
 import com.sky.exception.DeletionNotAllowedException;
@@ -19,6 +20,7 @@ import com.sky.vo.DishVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,7 +29,7 @@ import java.util.List;
 
 @Slf4j
 @Service
-public class DishServiceImpl implements DishService {
+public class DishServiceImpl implements  DishService {
 
     @Autowired
     private SetmealDishMapper setmealDishMapper;
@@ -77,5 +79,32 @@ public class DishServiceImpl implements DishService {
                         .id(id)
                         .build();
         dishMapper.update(dish);
+    }
+
+    @Override
+    public DishVO queryById(Integer id) {
+        DishVO dishVo = dishMapper.queryById(id);
+        dishVo.setFlavors(dishFlavorMapper.queryByDishId(id));
+        return dishVo;
+    }
+
+    @Override
+    public List<DishVO> queryByCatId(Long id) {
+        return dishMapper.queryByCatId(id);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateDish(DishDTO dishDTO) {
+        Dish dish = new Dish();
+        BeanUtils.copyProperties(dishDTO,dish);
+        dishMapper.update(dish);
+        dishFlavorMapper.deleteDishFlavorByIds(List.of(dish.getId()));
+        List<DishFlavor> flavors = dishDTO.getFlavors();
+        if(flavors != null && flavors.size() > 0) {
+            System.out.println("这啥啊");
+            dishDTO.getFlavors().forEach(flavor -> flavor.setDishId(dish.getId()));
+            dishFlavorMapper.insert(dishDTO.getFlavors());
+        }
     }
 }
