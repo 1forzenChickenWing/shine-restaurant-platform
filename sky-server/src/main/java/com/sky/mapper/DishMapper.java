@@ -35,4 +35,6 @@ public interface DishMapper {
     DishVO queryById(Integer id);
     @Select("select  * from dish where category_id = #{id}")
     List<DishVO> queryByCatId(Long id);
+
+    List<DishVO> list(Dish dish);
 }

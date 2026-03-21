@@ -8,4 +8,22 @@
             #{it}
         </foreach>
     </select>
+    <insert id="addSetmealDish">
+        insert into setmeal_dish (setmeal_id,dish_id,name,
+                                  price,copies) values
+        <foreach collection="setmealDishes" item="it" separator=",">
+            (#{it.setmealId},#{it.dishId},#{it.name},
+             #{it.price},#{it.copies})
+        </foreach>
+    </insert>
+    <delete id="delete" >
+        delete from setmeal_dish where setmeal_id in
+                 <foreach collection="ids" item="it" separator="," open="(" close=")">
+                     #{it}
+                 </foreach>
+    </delete>
+    <select id="getDishsBySetmealId" resultType="Dish">
+        select d.* from setmeal_dish sd join dish d
+            on sd.dish_id = d.id where sd.setmeal_id = #{id}
+    </select>
 </mapper>

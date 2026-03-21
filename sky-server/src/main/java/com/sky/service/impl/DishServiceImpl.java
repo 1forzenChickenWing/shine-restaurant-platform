@@ -90,7 +90,10 @@ public class DishServiceImpl implements  DishService {
 
     @Override
     public List<DishVO> queryByCatId(Long id) {
-        return dishMapper.queryByCatId(id);
+        Dish dish = Dish.builder()
+                .categoryId(id)
+                .build();
+        return dishMapper.list(dish);
     }
 
     @Override
