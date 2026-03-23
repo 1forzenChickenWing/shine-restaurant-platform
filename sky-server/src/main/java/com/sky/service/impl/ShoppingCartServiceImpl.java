@@ -1,4 +1,5 @@
 package com.sky.service.impl;
+import com.fasterxml.jackson.databind.ser.Serializers;
 import com.sky.context.BaseContext;
 import com.sky.dto.ShoppingCartDTO;
 import com.sky.entity.Dish;
@@ -63,10 +64,14 @@ public class ShoppingCartServiceImpl implements ShoppingCartService{
     }
 
     @Override
-    public List<ShoppingCart> list(ShoppingCartDTO shoppingCartDTO) {
-        log.info("查询购物车：{}",shoppingCartDTO);
+    public void clean() {
+        shoppingCartMapper.clean(BaseContext.getCurrentId());
+    }
+
+    @Override
+    public List<ShoppingCart> list() {
+        log.info("查询用户ID为：{}的购物车",BaseContext.getCurrentId());
         ShoppingCart shoppingCart = new ShoppingCart();
-        BeanUtils.copyProperties(shoppingCartDTO,shoppingCart);
         shoppingCart.setUserId(BaseContext.getCurrentId());
         return shoppingCartMapper.list(shoppingCart);
     }

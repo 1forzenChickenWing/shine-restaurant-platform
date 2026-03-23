@@ -6,7 +6,9 @@ import com.sky.entity.ShoppingCart;
 import java.util.List;
 
 public interface ShoppingCartService {
-    List<ShoppingCart> list(ShoppingCartDTO shoppingCartDTO);
+    List<ShoppingCart> list();
 
     void addShoppingCart(ShoppingCartDTO shoppingCartDTO);
+
+    void clean();
 }
