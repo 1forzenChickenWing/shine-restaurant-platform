@@ -14,8 +14,6 @@ public interface DishFlavorMapper {
     void deleteDishFlavorByIds(List<Long> ids);
 
     @Select("select * from dish_flavor where dish_id = #{id}")
-    List<DishFlavor> queryByDishId(Integer id);
-
-    @AutoFill(OperationType.INSERT)
+    List<DishFlavor> queryByDishId(Long id);
     void insert(List<DishFlavor> flavors);
 }

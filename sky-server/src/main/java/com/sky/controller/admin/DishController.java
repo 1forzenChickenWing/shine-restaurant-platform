@@ -4,6 +4,7 @@ import com.github.pagehelper.Page;
 import com.sky.dto.DishDTO;
 import com.sky.dto.DishPageQueryDTO;
 import com.sky.entity.Category;
+import com.sky.entity.Dish;
 import com.sky.result.PageResult;
 import com.sky.result.Result;
 import com.sky.service.DishService;
@@ -54,7 +55,7 @@ public class DishController {
     }
     @GetMapping("/{id}")
     @ApiOperation("根据id查询菜品")
-    public Result queryById(@PathVariable Integer id){
+    public Result queryById(@PathVariable Long id){
         log.info("查询菜品id：{}",id);
         DishVO dishVO = dishService.queryById(id);
         return Result.success(dishVO);
@@ -62,7 +63,8 @@ public class DishController {
     @GetMapping("/list")
     @ApiOperation("根据菜品分类id查询菜品")
     public Result queryByCatId(Long categoryId){
-        List<DishVO> list = dishService.queryByCatId(categoryId);
+        Dish dish = new Dish().builder().categoryId(categoryId).build();
+        List<DishVO> list = dishService.queryByCatId(dish);
         return Result.success(list);
     }
     @PutMapping

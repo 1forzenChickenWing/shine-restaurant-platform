@@ -32,9 +32,9 @@ public interface DishMapper {
     @AutoFill(OperationType.UPDATE)
     void update(Dish dish);
     @Select("select * from dish where id = #{id}")
-    DishVO queryById(Integer id);
+    DishVO queryById(Long id);
     @Select("select  * from dish where category_id = #{id}")
     List<DishVO> queryByCatId(Long id);
 
-    List<DishVO> list(Dish dish);
+    List<Dish> list(Dish dish);
 }

@@ -63,4 +63,18 @@
                   #{id}
               </foreach>
     </select>
+    <select id="queryByCatId" resultType="Setmeal" parameterType="Setmeal">
+        select * from setmeal
+            <where>
+                <if test="name != null">
+                    and name = #{name}
+                </if>
+                <if test="status != null">
+                    and status = #{status}
+                </if>
+                <if test="categoryId != null">
+                    and category_id = #{categoryId}
+                </if>
+            </where>
+    </select>
 </mapper>

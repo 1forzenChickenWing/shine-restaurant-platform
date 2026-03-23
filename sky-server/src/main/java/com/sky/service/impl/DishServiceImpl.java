@@ -82,18 +82,23 @@ public class DishServiceImpl implements  DishService {
     }
 
     @Override
-    public DishVO queryById(Integer id) {
+    public DishVO queryById(Long id) {
         DishVO dishVo = dishMapper.queryById(id);
         dishVo.setFlavors(dishFlavorMapper.queryByDishId(id));
         return dishVo;
     }
 
     @Override
-    public List<DishVO> queryByCatId(Long id) {
-        Dish dish = Dish.builder()
-                .categoryId(id)
-                .build();
-        return dishMapper.list(dish);
+    public List<DishVO> queryByCatId(Dish dish) {
+        List<Dish> dishs = dishMapper.list(dish);
+        List<DishVO> dishVOs = new java.util.ArrayList<>();
+        for(Dish dish1:dishs) {
+            DishVO dishVo = new DishVO();
+            BeanUtils.copyProperties(dish1, dishVo);
+            dishVOs.add(dishVo);
+        }
+        dishVOs.forEach(dishVO -> dishVO.setFlavors(dishFlavorMapper.queryByDishId(dishVO.getId())));
+        return dishVOs;
     }
 
     @Override

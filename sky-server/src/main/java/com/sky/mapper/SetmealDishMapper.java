@@ -2,6 +2,7 @@ package com.sky.mapper;
 
 import com.sky.entity.Dish;
 import com.sky.entity.SetmealDish;
+import com.sky.vo.DishItemVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
@@ -18,4 +19,6 @@ public interface SetmealDishMapper {
     void delete(List<Long> ids);
 
     List<Dish> getDishsBySetmealId(Long id);
+    @Select("select d.name,s.copies,d.image,d.description from dish d join setmeal_dish s on d.id = s.dish_id where s.setmeal_id = #{id}")
+    List<DishItemVO> getDishesBySetmealId(Long id);
 }

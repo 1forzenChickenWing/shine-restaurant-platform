@@ -15,7 +15,7 @@ import java.util.List;
 @Mapper
 public interface SetmealMapper {
     @Select("select count(category_id) from setmeal where category_id = #{id}")
-    Integer queryByCatId(Integer id);
+    Integer queryCountByCatId(Integer id);
     @AutoFill(OperationType.INSERT)
     void addSetmeal(Setmeal setmeal);
 
@@ -30,4 +30,7 @@ public interface SetmealMapper {
     void delete(List<Long> ids);
 
     List<Setmeal> queryByIds(List<Long> ids);
+
+    List<Setmeal> queryByCatId(Setmeal setmeal);
+
 }
