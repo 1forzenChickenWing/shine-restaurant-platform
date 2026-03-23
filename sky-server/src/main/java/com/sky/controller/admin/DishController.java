@@ -15,6 +15,9 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.models.auth.In;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,11 +30,15 @@ public class DishController {
 
     @Autowired
     private DishService dishService;
+    @Autowired
+    private RedisTemplate redisTemplate;
 
     @PostMapping
     @ApiOperation("新增菜品")
+    @CacheEvict(cacheNames = "dish",allEntries = true)
     public Result addDish(@RequestBody DishDTO dishDTO){
         dishService.addDish(dishDTO);
+        cleanCache("dish_*");
         return Result.success();
     }
     @GetMapping("/page")
@@ -42,15 +49,19 @@ public class DishController {
     }
     @DeleteMapping
     @ApiOperation("菜品批量删除")
+    @CacheEvict(cacheNames = "dish",allEntries = true)
     public Result deleteDish(@RequestParam List<Long> ids){
         log.info("菜品批量删除：{}",ids);
         dishService.deleteDish(ids);
+        cleanCache("dish_*");
         return Result.success();
     }
     @PostMapping("/status/{status}")
     @ApiOperation("菜品起售停售")
+    @CacheEvict(cacheNames = "dish",allEntries = true)
     public Result startOrStop(@PathVariable Integer status,Long id){
         dishService.startOrStop(status,id);
+        cleanCache("dish_*");
         return Result.success();
     }
     @GetMapping("/{id}")
@@ -69,8 +80,14 @@ public class DishController {
     }
     @PutMapping
     @ApiOperation("修改菜品")
+    @CacheEvict(cacheNames = "dish",allEntries = true)
     public Result updateDish(@RequestBody DishDTO dishDTO){
         dishService.updateDish(dishDTO);
+        cleanCache("dish_*");
         return Result.success();
+    }
+
+    private void cleanCache(String pattern){
+        redisTemplate.delete(redisTemplate.keys(pattern));
     }
 }

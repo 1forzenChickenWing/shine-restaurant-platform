@@ -21,6 +21,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +38,8 @@ public class DishServiceImpl implements  DishService {
     private DishFlavorMapper dishFlavorMapper;
     @Autowired
     private DishMapper dishMapper;
+    @Autowired
+    private RedisTemplate<String,Object> redisTemplate;
     @Override
     @Transactional(propagation =  Propagation.REQUIRED,rollbackFor = Exception.class)
     public void addDish(DishDTO dishDTO) {
@@ -90,6 +93,11 @@ public class DishServiceImpl implements  DishService {
 
     @Override
     public List<DishVO> queryByCatId(Dish dish) {
+
+
+//        String key = "dish_"+dish.getCategoryId();
+//        List<DishVO> dishVOs = (List<DishVO>) redisTemplate.opsForValue().get(key);
+//        if(dishVOs != null) return dishVOs;
         List<Dish> dishs = dishMapper.list(dish);
         List<DishVO> dishVOs = new java.util.ArrayList<>();
         for(Dish dish1:dishs) {
@@ -98,6 +106,7 @@ public class DishServiceImpl implements  DishService {
             dishVOs.add(dishVo);
         }
         dishVOs.forEach(dishVO -> dishVO.setFlavors(dishFlavorMapper.queryByDishId(dishVO.getId())));
+        //redisTemplate.opsForValue().set(key,dishVOs);
         return dishVOs;
     }
 
