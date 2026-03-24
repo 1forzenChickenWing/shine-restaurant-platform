@@ -65,7 +65,27 @@ public class ShoppingCartServiceImpl implements ShoppingCartService{
 
     @Override
     public void clean() {
-        shoppingCartMapper.clean(BaseContext.getCurrentId());
+        shoppingCartMapper.clean(
+                new ShoppingCart().builder()
+                        .userId(BaseContext.getCurrentId())
+                        .build()
+                );
+    }
+
+    @Override
+    public void deleteById(ShoppingCartDTO shoppingCartDTO) {
+        ShoppingCart shoppingCart = new ShoppingCart();
+        BeanUtils.copyProperties(shoppingCartDTO,shoppingCart);
+        shoppingCart.setUserId(BaseContext.getCurrentId());
+        List<ShoppingCart> list = shoppingCartMapper.list(shoppingCart);
+        if(list == null || list.size() == 0)return;
+        for(ShoppingCart cart:list){
+            if(cart.getNumber()>1) {
+                cart.setNumber(cart.getNumber() - 1);
+                shoppingCartMapper.update(cart);
+            }
+            else shoppingCartMapper.clean(cart);
+        }
     }
 
     @Override

@@ -24,5 +24,6 @@ public class MessageConstant {
     public static final String ORDER_STATUS_ERROR = "订单状态错误";
     public static final String ORDER_NOT_FOUND = "订单不存在";
     public static final String ALREADY_EXISTS = "已存在";
-
+    public static final String DELETE_ADDRESS_FAILED = "默认地址不能删除";
+    public static final String CANNOT_FIND_DEFAULT_ADDRESS = "无默认地址";
 }
