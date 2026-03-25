@@ -26,4 +26,10 @@ public class MessageConstant {
     public static final String ALREADY_EXISTS = "已存在";
     public static final String DELETE_ADDRESS_FAILED = "默认地址不能删除";
     public static final String CANNOT_FIND_DEFAULT_ADDRESS = "无默认地址";
+    public static final String USER_CANCELED = "用户取消";
+    public static final String ORDER_PAID = "订单已支付";
+    public static final String SET_STATUS_FAILED = "无法设置订单状态";
+    public static final String ADDRESS_ANALYSIS_FAILED = "地址解析失败";
+    public static final String ADDRESS_PLANNING_FAILED = "地址规划失败";
+    public static final String BEYOND_ESCOPE = "超出配送范围";
 }

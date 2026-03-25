@@ -12,4 +12,7 @@ public interface UserMapper {
     User queryByOpenId(String openId);
     //@AutoFill(OperationType.INSERT)
     void insert(User user);
+
+    @Select("select * from user where id = #{id}")
+    User queryById(Long id);
 }

@@ -53,4 +53,7 @@ public class UserServiceImpl implements UserService {
         JSONObject jsonObject = new JSONObject(json);
         return jsonObject.getStr("openid");
     }
+    public User queryById(Long id){
+        return userMapper.queryById(id);
+    }
 }

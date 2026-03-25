@@ -1,11 +1,12 @@
 package com.sky.controller.user;
 
 import com.sky.dto.OrdersPageQueryDTO;
+import com.sky.dto.OrdersPaymentDTO;
 import com.sky.dto.OrdersSubmitDTO;
 import com.sky.result.PageResult;
 import com.sky.result.Result;
 import com.sky.service.OrderService;
-import com.sky.vo.OrderStatisticsVO;
+import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
 import io.swagger.annotations.Api;
@@ -16,9 +17,9 @@ import org.springframework.web.bind.annotation.*;
 
 @Slf4j
 @RequestMapping("/user/order")
-@RestController
+@RestController("userOrdersController")
 @Api(tags = "C端订单接口")
-public class OrderController {
+public class OrdersController {
 
     @Autowired
     private OrderService orderService;
@@ -46,5 +47,30 @@ public class OrderController {
         PageResult pageResult = orderService.pageQuery(ordersPageQueryDTO);
         return Result.success(pageResult);
     }
+
+    @PutMapping("/cancel/{id}")
+    @ApiOperation("取消订单")
+    public Result cancel(@PathVariable Long id){
+        log.info("取消订单");
+        orderService.cancel(id);
+        return Result.success();
+    }
+
+    @PutMapping("/payment")
+    @ApiOperation("用户支付")
+    public Result<OrderPaymentVO> payment(@RequestBody OrdersPaymentDTO ordersPaymentDTO) throws Exception {
+        log.info("用户支付");
+        return Result.success(orderService.payment(ordersPaymentDTO));
+    }
+
+    @PostMapping("/repetition/{id}")
+    @ApiOperation("再来一单")
+    public Result oneMore(@PathVariable Long id){
+        orderService.oneMore(id);
+        return Result.success();
+    }
+
+
+
 
 }
