@@ -70,7 +70,12 @@ public class OrdersController {
         return Result.success();
     }
 
-
+    @GetMapping("/reminder/{id}")
+    @ApiOperation("催单")
+    public Result reminder(@PathVariable Long id) throws Exception {
+        orderService.reminder(id);
+        return Result.success();
+    }
 
 
 }

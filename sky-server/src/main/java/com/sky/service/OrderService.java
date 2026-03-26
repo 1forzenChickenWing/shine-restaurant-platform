@@ -21,7 +21,7 @@ public interface OrderService {
 
     OrderPaymentVO payment(OrdersPaymentDTO ordersPaymentDTO) throws Exception;
 
-    void paySuccess(String outTradeNo);
+    void paySuccess(String outTradeNo) throws Exception;
 
     void oneMore(Long id);
 
@@ -30,4 +30,6 @@ public interface OrderService {
     void confirm(Long id,Integer status);
 
     void cancel(Long id, Integer cancelled, String rejectionReason) throws Exception;
+
+    void reminder(Long id) throws Exception;
 }

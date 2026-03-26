@@ -26,6 +26,7 @@ import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderStatisticsVO;
 import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
+import com.sky.websocket.WebSocketServer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,6 +58,8 @@ public class OrderServiceImpl implements OrderService {
     private String shopAddress;
     @Value("${sky.baidu.ak}")
     private String baiduMapAK;
+    @Autowired
+    private WebSocketServer webSocketServer;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -176,7 +179,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public void paySuccess(String outTradeNo) {
+    public void paySuccess(String outTradeNo) throws Exception {
 
         Long userId = BaseContext.getCurrentId();
 
@@ -195,6 +198,15 @@ public class OrderServiceImpl implements OrderService {
                 .checkoutTime(LocalDateTime.now())
                 .build();
         ordersMapper.update(orders1);
+
+        Map<String,Object> map = new HashMap<>();
+        map.put("type",1);
+        map.put("orderId",orders1.getId());
+        map.put("content","订单号："+orders.getNumber());
+
+        String jsonString = JSONObject.toJSONString(map);
+
+        webSocketServer.sentTOAllClient(jsonString);
     }
 
     @Override
@@ -257,6 +269,19 @@ public class OrderServiceImpl implements OrderService {
         orders1.setCancelReason(rejectionReason);
         orders1.setCancelTime(LocalDateTime.now());
         ordersMapper.update(orders1);
+    }
+
+    @Override
+    public void reminder(Long id) throws Exception {
+        List<Orders> select = ordersMapper.select(Orders.builder().id(id).build());
+        if(select == null || select.isEmpty())throw new OrderBusinessException(MessageConstant.ORDER_NOT_FOUND);
+        Orders orders = select.get(0);
+        Map<String,Object> map = new HashMap<>();
+        map.put("type",2);
+        map.put("orderId",id);
+        map.put("content",orders.getNumber());
+        String jsonString = JSONObject.toJSONString(map);
+        webSocketServer.sentTOAllClient(jsonString);
     }
 
     private void checkOutOfRange(String address){
