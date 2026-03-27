@@ -9,6 +9,7 @@ import org.apache.ibatis.annotations.Update;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @Mapper
 public interface OrdersMapper {
@@ -34,4 +35,10 @@ public interface OrdersMapper {
     @Update("update orders set status = 5 where status = 4 and " +
             "now() > estimated_delivery_time ")
     void checkDeliveryTimeOutOrders();
+
+    Integer queryByOrderTime(Map<String, Object> map);
+
+    Integer newQueryByOrderTime(Map<String, Object> map);
+
+    Integer newCountStatus(Map<String,Object> map);
 }

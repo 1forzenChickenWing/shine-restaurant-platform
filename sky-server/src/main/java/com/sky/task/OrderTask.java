@@ -13,12 +13,12 @@ public class OrderTask {
     @Autowired
     private OrdersMapper ordersMapper;
 
-    @Scheduled(cron = "0 * * * * ?")
+    //@Scheduled(cron = "0 * * * * ?")
     public void checkPayTimeOutOrders(){
         ordersMapper.checkPayTimeOutOrders();
     }
 
-    @Scheduled(cron = "0 0 1 * * ?")
+    //@Scheduled(cron = "0 0 1 * * ?")
     public void checkDeliveryTimeOutOrders(){
         ordersMapper.checkDeliveryTimeOutOrders();
     }

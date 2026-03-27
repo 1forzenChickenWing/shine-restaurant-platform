@@ -1,8 +1,17 @@
 package com.sky.service.impl;
+import com.sky.dto.GoodsSalesDTO;
+import com.sky.entity.Orders;
+import com.sky.entity.SalesTop10;
 import com.sky.entity.Turnover;
+import com.sky.mapper.OrderDetailMapper;
+import com.sky.mapper.OrdersMapper;
 import com.sky.mapper.ReportMapper;
+import com.sky.mapper.UserMapper;
 import com.sky.service.ReportService;
+import com.sky.vo.OrderReportVO;
+import com.sky.vo.SalesTop10ReportVO;
 import com.sky.vo.TurnoverReportVO;
+import com.sky.vo.UserReportVO;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,6 +29,12 @@ public class ReportServiceImpl implements ReportService {
 
     @Autowired
     private ReportMapper reportMapper;
+    @Autowired
+    private UserMapper userMapper;
+    @Autowired
+    private OrdersMapper ordersMapper;
+    @Autowired
+    private OrderDetailMapper orderDetailMapper;
 
     @Override
     public TurnoverReportVO turnover(LocalDate begin, LocalDate end)throws Exception {
@@ -52,5 +67,92 @@ public class ReportServiceImpl implements ReportService {
         reportVO.setTurnoverList(StringUtils.join(list.stream()
                 .map(turnover -> turnover.getTurnover() == null ? 0.0 : turnover.getTurnover()).collect(Collectors.toList()),","));
         return reportVO;
+    }
+
+    @Override
+    public UserReportVO user(LocalDate begin, LocalDate end) {
+        // 创建日期集合对象，填充中间日期
+        List<LocalDate> dateList = new ArrayList<>();
+        List<Long> newUserList = new ArrayList<>();
+        List<Long> totalUserList = new ArrayList<>();
+        dateList.add(begin);
+        while(!begin.equals(end)){
+            dateList.add(begin = begin.plusDays(1));
+        }
+        // 遍历日期集合，为每日创建时间，从0~23点59，检查该时间区间内注册用户，并检查小于当日的注册时间的用户，分别放入各自列表
+        for(LocalDate date :dateList){
+            Map<String,Object> map = new HashMap<>();
+            LocalDateTime endTime = LocalDateTime.of(date,LocalTime.MAX);
+            map.put("end",endTime);
+            totalUserList.add(userMapper.statistics(map));
+            LocalDateTime beginTime = LocalDateTime.of(date,LocalTime.MIN);
+            map.put("begin",beginTime);
+            newUserList.add(userMapper.statistics(map));
+        }
+        // 用StringUtils封装vo返回
+        return UserReportVO.builder()
+                .dateList(StringUtils.join(dateList,","))
+                .newUserList(StringUtils.join(newUserList,","))
+                .totalUserList(StringUtils.join(totalUserList,","))
+                .build();
+    }
+
+    @Override
+    public OrderReportVO orders(LocalDate begin, LocalDate end) {
+        List<LocalDate> dateList = new ArrayList<>();
+        dateList.add(begin);
+        while(!begin.equals(end)){
+            begin = begin.plusDays(1);
+            dateList.add(begin);
+        }
+        List<Integer> totalOrdersList = new ArrayList<>();
+        List<Integer> validOrdersList = new ArrayList<>();
+        for(LocalDate date:dateList){
+            LocalDateTime beginTime = LocalDateTime.of(date,LocalTime.MIN);
+            LocalDateTime endTime = LocalDateTime.of(date,LocalTime.MAX);
+            Map<String,Object> map = new HashMap<>();
+            map.put("begin",beginTime);
+            map.put("end",endTime);
+            map.put("status",null);
+            Integer totalOrders = ordersMapper.queryByOrderTime(map);
+            map.put("status", Orders.COMPLETED);
+            Integer validOrders = ordersMapper.queryByOrderTime(map);
+            totalOrdersList.add(totalOrders);
+            validOrdersList.add(validOrders);
+        }
+        Integer totalOrderCount = totalOrdersList.stream().reduce(Integer::sum).get();
+        Integer validOrderCount = validOrdersList.stream().reduce(Integer::sum).get();
+        Double orderCompletionRate = 0.0;
+        if(totalOrderCount != 0) orderCompletionRate = validOrderCount.doubleValue()/totalOrderCount;
+
+        return OrderReportVO.builder()
+                .orderCompletionRate(orderCompletionRate)
+                .totalOrderCount(totalOrderCount)
+                .validOrderCount(validOrderCount)
+                .validOrderCountList(StringUtils.join(validOrdersList,","))
+                .orderCountList(StringUtils.join(totalOrdersList,","))
+                .dateList(StringUtils.join(dateList,","))
+                .build();
+
+
+    }
+
+    @Override
+    public SalesTop10ReportVO top10(LocalDate begin, LocalDate end) {
+        List<String> nameList = new ArrayList<>();
+        List<Integer> numberList = new ArrayList<>();
+
+        List<SalesTop10> salesList = orderDetailMapper.queryTop10(begin,end);
+
+        salesList.forEach(dish -> {
+            nameList.add(dish.getName());
+            numberList.add(dish.getNum());
+        });
+
+        return SalesTop10ReportVO.builder()
+                .nameList(StringUtils.join(nameList,","))
+                .numberList(StringUtils.join(numberList,","))
+                .build();
+
     }
 }

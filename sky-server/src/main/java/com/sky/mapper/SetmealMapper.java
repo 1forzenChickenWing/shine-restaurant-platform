@@ -33,4 +33,6 @@ public interface SetmealMapper {
 
     List<Setmeal> queryByCatId(Setmeal setmeal);
 
+    @Select("select * from setmeal where status = #{status}")
+    List<Setmeal> queryByStatus(Integer status);
 }

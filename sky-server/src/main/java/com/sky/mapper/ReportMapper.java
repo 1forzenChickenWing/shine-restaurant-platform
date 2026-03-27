@@ -12,7 +12,7 @@ import java.util.List;
 public interface ReportMapper {
 
     @Select("select date(order_time) date,sum(amount) turnover from orders " +
-            "where status = 5 and date(order_time) between date_sub(curdate(),interval 7 day) and date_sub(curdate(),interval" +
+            "where status = 5 and date(order_time) between #{begin} and date_add(#{end},interval" +
             " 1 day) group by date(order_time)")
     List<Turnover> queryTurnoverByDate(LocalDate begin, LocalDate end);
 }

@@ -7,6 +7,34 @@
         values (#{number}, #{status}, #{userId}, #{addressBookId}, #{orderTime}, #{checkoutTime}, #{payMethod}, #{payStatus}, #{amount}, #{remark}, #{phone}, #{address}, #{userName}, #{consignee}, #{cancelReason}, #{rejectionReason}, #{cancelTime}, #{estimatedDeliveryTime}, #{deliveryStatus}, #{deliveryTime}, #{packAmount}, #{tablewareNumber}, #{tablewareStatus})
 
     </insert>
+    <select id="newCountStatus" resultType="java.lang.Integer">
+        select count(order_time) from orders
+            <where>
+                <if test="begin != null">
+                    and order_time &gt;= #{begin}
+                </if>
+                <if test="end != null">
+                    and order_time &lt; #{end}
+                </if>
+                <if test="status != null">
+                    and status = #{status}
+                </if>
+            </where>
+    </select>
+    <select id="newQueryByOrderTime" resultType="java.lang.Integer">
+        select count(order_time) from orders
+        <where>
+            <if test="begin != null">
+                and order_time &gt;= #{begin}
+            </if>
+            <if test="end != null">
+                and order_time &lt; #{end}
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+    </select>
     <select id="selectByPage" resultType="Orders">
         select * from orders
             <where>
@@ -101,6 +129,20 @@
                 </if>
                 <if test="userName != null">
                     and user_name = #{userName}
+                </if>
+            </where>
+    </select>
+    <select id="queryByOrderTime" resultType="java.lang.Integer">
+        select count(order_time) from orders
+            <where>
+                <if test="begin != null">
+                    and order_time &gt;= #{begin}
+                </if>
+                <if test="end != null">
+                    and order_time &lt; #{end}
+                </if>
+                <if test="status != null">
+                    and status = #{status}
                 </if>
             </where>
     </select>
