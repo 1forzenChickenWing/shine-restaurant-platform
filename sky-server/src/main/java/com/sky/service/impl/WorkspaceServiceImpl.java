@@ -42,21 +42,20 @@ public class WorkspaceServiceImpl implements WorkspaceService {
     private SetmealMapper setmealMapper;
 
     @Override
-    public BusinessDataVO businessData() {
-        LocalDate now = LocalDate.parse(LocalDate.now().toString(), DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-        List<Turnover> turnovers = reportMapper.queryTurnoverByDate(now,now);
-        if(turnovers == null || turnovers.isEmpty())return BusinessDataVO.builder().build();
-        Double turnover = turnovers.get(0).getTurnover().doubleValue();
+    public BusinessDataVO businessData(LocalDate begin,LocalDate end) {
+        List<Turnover> turnovers = reportMapper.newQueryTurnoverByDate(begin,end);
+        if(turnovers == null || turnovers.isEmpty())return BusinessDataVO.builder().turnover(0.0).unitPrice(0.0).validOrderCount(0).newUsers(0).build();
+        Double turnover = turnovers.stream().mapToDouble((turnover1) -> turnover1.getTurnover().doubleValue()).sum();
         Map<String,Object> map = new HashMap<>();
-        map.put("begin", LocalDateTime.of(now, LocalTime.MIN));
-        map.put("end",LocalDateTime.of(now,LocalTime.MAX));
+        map.put("begin", LocalDateTime.of(begin, LocalTime.MIN));
+        map.put("end",LocalDateTime.of(end,LocalTime.MAX));
         map.put("status",null);
         Integer totalCount = ordersMapper.newQueryByOrderTime(map);
         map.put("status", Orders.COMPLETED);
         Integer validCount = ordersMapper.newQueryByOrderTime(map);
         Double unitPrice = turnover/validCount;
         Double orderCompletionRate = validCount.doubleValue()/totalCount;
-        map.put("end",now.plusDays(1));
+        map.put("end",end.plusDays(1));
         Integer newUser = userMapper.statistics(map).intValue();
 
         return BusinessDataVO.builder()

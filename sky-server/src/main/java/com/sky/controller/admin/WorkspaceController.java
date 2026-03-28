@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
+
 @Slf4j
 @RequestMapping("/admin/workspace")
 @RestController
@@ -22,7 +24,7 @@ public class WorkspaceController {
     @GetMapping("/businessData")
     @ApiOperation("查询今日运营数据")
     public Result businessData(){
-        return Result.success(workspaceService.businessData());
+        return Result.success(workspaceService.businessData(LocalDate.now(),LocalDate.now()));
     }
 
     @GetMapping("/overviewOrders")

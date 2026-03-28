@@ -2,8 +2,10 @@ package com.sky.service;
 
 import com.sky.vo.*;
 
+import java.time.LocalDate;
+
 public interface WorkspaceService {
-    BusinessDataVO businessData();
+    BusinessDataVO businessData(LocalDate begin,LocalDate end);
 
     OrderOverViewVO overviewOrders();
 

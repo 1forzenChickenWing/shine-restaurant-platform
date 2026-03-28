@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.servlet.http.HttpServletResponse;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -54,5 +55,11 @@ public class ReportController {
     public Result top10(@DateTimeFormat(pattern = "yyyy-MM-dd")LocalDate begin,
                         @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate end){
         return Result.success(reportService.top10(begin,end));
+    }
+
+    @GetMapping("/export")
+    @ApiOperation("导出Excel报表出口")
+    public void export(HttpServletResponse response) throws Exception{
+        response = reportService.export(response);
     }
 }

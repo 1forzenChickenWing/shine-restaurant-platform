@@ -8,15 +8,21 @@ import com.sky.mapper.OrdersMapper;
 import com.sky.mapper.ReportMapper;
 import com.sky.mapper.UserMapper;
 import com.sky.service.ReportService;
-import com.sky.vo.OrderReportVO;
-import com.sky.vo.SalesTop10ReportVO;
-import com.sky.vo.TurnoverReportVO;
-import com.sky.vo.UserReportVO;
+import com.sky.service.WorkspaceService;
+import com.sky.vo.*;
 import org.apache.commons.lang.StringUtils;
+import org.apache.poi.xssf.usermodel.XSSFRow;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -35,6 +41,8 @@ public class ReportServiceImpl implements ReportService {
     private OrdersMapper ordersMapper;
     @Autowired
     private OrderDetailMapper orderDetailMapper;
+    @Autowired
+    private WorkspaceService workspaceService;
 
     @Override
     public TurnoverReportVO turnover(LocalDate begin, LocalDate end)throws Exception {
@@ -154,5 +162,50 @@ public class ReportServiceImpl implements ReportService {
                 .numberList(StringUtils.join(numberList,","))
                 .build();
 
+    }
+
+    @Override
+    public HttpServletResponse export(HttpServletResponse response) throws Exception {
+
+        LocalDate begin = LocalDate.now().minusDays(30);
+        LocalDate end = LocalDate.now().minusDays(1);
+
+        BusinessDataVO businessDataVO = workspaceService.businessData(begin,end);
+
+        try {
+            InputStream resourceAsStream = this.getClass().getClassLoader().getResourceAsStream("template/template1.xlsx");
+            XSSFWorkbook excel = new XSSFWorkbook(resourceAsStream);
+            XSSFSheet sheet = excel.getSheetAt(0);
+            XSSFRow row = sheet.getRow(1);
+            row.getCell(1).setCellValue("时间："+begin+"-"+end);
+            row = sheet.getRow(3);
+            row.getCell(2).setCellValue(businessDataVO.getTurnover());
+            row.getCell(4).setCellValue(businessDataVO.getOrderCompletionRate());
+            row.getCell(6).setCellValue(businessDataVO.getNewUsers());
+            row = sheet.getRow(4);
+            row.getCell(2).setCellValue(businessDataVO.getValidOrderCount());
+            row.getCell(4).setCellValue(businessDataVO.getUnitPrice());
+            LocalDate local = LocalDate.now().minusDays(30);
+            for (int i = 0; i <30 ; i++) {
+                LocalDate time = local.plusDays(i);
+                row = sheet.getRow(7+i);
+                businessDataVO = workspaceService.businessData(time,time);
+                if(businessDataVO == null)break;
+                row.getCell(1).setCellValue(time.toString());
+                row.getCell(2).setCellValue(businessDataVO.getTurnover() == null ? 0.0 : businessDataVO.getTurnover());
+                row.getCell(3).setCellValue(businessDataVO.getValidOrderCount() == null ?  0 : businessDataVO.getValidOrderCount());
+                row.getCell(4).setCellValue(businessDataVO.getOrderCompletionRate() == null ?  0.0 : businessDataVO.getOrderCompletionRate());
+                row.getCell(5).setCellValue(businessDataVO.getUnitPrice() == null ? 0.0 : businessDataVO.getUnitPrice());
+                row.getCell(6).setCellValue(businessDataVO.getNewUsers() == null ? 0 : businessDataVO.getNewUsers());
+            }
+            ServletOutputStream outputStream = response.getOutputStream();
+            excel.write(outputStream);
+            excel.close();
+            outputStream.close();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return response;
     }
 }
