@@ -1,38 +1,38 @@
 package com.sky.controller.admin;
 
 import com.sky.result.Result;
+import com.sky.service.ShopStatusService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @Slf4j
 @RequestMapping("/admin/shop")
 @RestController
-@Api(tags = "店铺操作")
+@RequiredArgsConstructor
+@Api(tags = "Admin shop")
 public class ShopController {
 
-    private static final String KEY = "SHOP_STATUS";
-
-
-    @Autowired
-    private RedisTemplate redisTemplate;
+    private final ShopStatusService shopStatusService;
 
     @PutMapping("/{status}")
-    @ApiOperation("设置打烊状态")
-    public Result setStatus(@PathVariable Integer status){
-        log.info("设置状态为:{}",status == 1 ? "营业中" : "打烊中");
-        redisTemplate.opsForValue().set(KEY,status);
+    @ApiOperation("Set shop status")
+    public Result<Void> setStatus(@PathVariable Integer status) {
+        log.info("Set shop status: {}", status);
+        shopStatusService.setStatus(status);
         return Result.success();
     }
 
     @GetMapping("/status")
-    @ApiOperation("查询店铺状态")
-    public Result queryStatus(){
-        log.info("查询店铺状态……");
-        Integer shopStatus = (Integer) redisTemplate.opsForValue().get(KEY);
-        return Result.success(shopStatus);
+    @ApiOperation("Query shop status")
+    public Result<Integer> queryStatus() {
+        log.info("Query shop status");
+        return Result.success(shopStatusService.queryStatus());
     }
 }

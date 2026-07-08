@@ -1,5 +1,6 @@
 package com.sky.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.sky.dto.SetmealDTO;
 import com.sky.dto.SetmealPageQueryDTO;
 import com.sky.entity.Setmeal;
@@ -10,8 +11,9 @@ import com.sky.vo.DishItemVO;
 import com.sky.vo.SetmealVO;
 
 import java.util.List;
+import java.util.Set;
 
-public interface SetmealService {
+public interface SetmealService extends IService<Setmeal> {
     void addSetmeal(SetmealDTO setmealDTO);
 
     PageResult queryByForm(SetmealPageQueryDTO setmealPageQueryDTO);

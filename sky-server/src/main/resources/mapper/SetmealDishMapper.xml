@@ -22,7 +22,7 @@
                      #{it}
                  </foreach>
     </delete>
-    <select id="getDishsBySetmealId" resultType="Dish">
+    <select id="getDishsBySetmealId" resultType="com.sky.entity.Dish">
         select d.* from setmeal_dish sd join dish d
             on sd.dish_id = d.id where sd.setmeal_id = #{id}
     </select>

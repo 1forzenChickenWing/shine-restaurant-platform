@@ -1,10 +1,11 @@
 package com.sky.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.sky.entity.AddressBook;
 
 import java.util.List;
 
-public interface AddressBookService {
+public interface AddressBookService extends IService<AddressBook> {
     void addAddress(AddressBook addressBook);
 
     List<AddressBook> list();

@@ -39,7 +39,8 @@ public class SetmealController {
 
     @GetMapping("/dish/{id}")
     @ApiOperation("根据套餐id查询包含的菜品列表")
-    @Cacheable(cacheNames = "setmeal",key = "#id")
+    @Cacheable(cacheNames = "setmeal" +
+            "",key = "#id")
     public Result<List<DishItemVO>> dishList(@PathVariable Long id){
         log.info("查询套餐id：{}",id);
         return Result.success(setmealService.getDishBySetmealId(id));

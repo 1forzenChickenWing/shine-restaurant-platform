@@ -1,10 +1,13 @@
 package com.sky.service.impl;
 
 import cn.hutool.json.JSONObject;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sky.constant.MessageConstant;
 import com.sky.dto.UserLoginDTO;
+import com.sky.entity.AddressBook;
 import com.sky.entity.User;
 import com.sky.exception.LoginFailedException;
+import com.sky.mapper.AddressBookMapper;
 import com.sky.mapper.UserMapper;
 import com.sky.properties.WeChatProperties;
 import com.sky.service.UserService;
@@ -20,7 +23,7 @@ import java.util.Map;
 
 @Slf4j
 @Service
-public class UserServiceImpl implements UserService {
+public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements UserService {
 
     private static final String LOG_ADDRESS = "https://api.weixin.qq.com/sns/jscode2session";
     private static final String GRANT_TYPE = "authorization_code";

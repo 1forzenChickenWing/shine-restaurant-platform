@@ -1,6 +1,5 @@
 package com.sky.config;
 
-import com.sky.ano.AutoFill;
 import com.sky.properties.AliOssProperties;
 import com.sky.utils.AliOssUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -20,8 +19,12 @@ public class UtilsConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public AliOssUtil Alimaker(){
-        log.info("阿里云OSS正在创建……:{}",aliOssProperties.toString());
+    public AliOssUtil Alimaker() {
+        // AliOssUtil 是上传图片到阿里云 OSS 的工具类。
+        // 这里使用 @ConditionalOnMissingBean，是为了避免以后测试或其它配置类已经提供 AliOssUtil 时重复创建 Bean。
+        // 日志只打印 endpoint 和 bucket，不打印 accessKeySecret，避免把密钥写进控制台。
+        log.info("AliOssUtil creating, endpoint={}, bucket={}",
+                aliOssProperties.getEndpoint(), aliOssProperties.getBucketName());
         return new AliOssUtil(
                 aliOssProperties.getEndpoint(),
                 aliOssProperties.getAccessKeyId(),
@@ -29,5 +32,4 @@ public class UtilsConfiguration {
                 aliOssProperties.getBucketName()
         );
     }
-
 }

@@ -1,5 +1,6 @@
 package com.sky.service.impl;
 
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sky.constant.MessageConstant;
 import com.sky.context.BaseContext;
 import com.sky.entity.AddressBook;
@@ -16,7 +17,7 @@ import java.util.List;
 
 @Slf4j
 @Service
-public class AddressBookServiceImpl implements AddressBookService {
+public class AddressBookServiceImpl extends ServiceImpl<AddressBookMapper,AddressBook> implements AddressBookService {
 
     @Autowired
     private AddressBookMapper addressBookMapper;

@@ -1,18 +1,22 @@
 package com.sky.service.impl;
 
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.sky.constant.MessageConstant;
 import com.sky.constant.StatusConstant;
 import com.sky.dto.SetmealDTO;
 import com.sky.dto.SetmealPageQueryDTO;
+import com.sky.entity.AddressBook;
 import com.sky.entity.Dish;
 import com.sky.entity.Setmeal;
 import com.sky.entity.SetmealDish;
 import com.sky.exception.SetmealEnableFailedException;
 import com.sky.handler.exception.DeletionNotAllowedException;
+import com.sky.mapper.AddressBookMapper;
 import com.sky.mapper.SetmealDishMapper;
 import com.sky.mapper.SetmealMapper;
+import com.sky.mq.MenuMessagePublisher;
 import com.sky.result.PageResult;
 import com.sky.result.Result;
 import com.sky.service.SetmealService;
@@ -27,12 +31,14 @@ import java.util.Collections;
 import java.util.List;
 
 @Service
-public class SetmealServiceImpl implements SetmealService {
+public class SetmealServiceImpl extends ServiceImpl<SetmealMapper, Setmeal> implements SetmealService {
 
     @Autowired
     private SetmealMapper setmealMapper;
     @Autowired
     private SetmealDishMapper setmealDishMapper;
+    @Autowired
+    private MenuMessagePublisher menuMessagePublisher;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -41,9 +47,13 @@ public class SetmealServiceImpl implements SetmealService {
         BeanUtils.copyProperties(setmealDTO,setmeal);
         setmealMapper.addSetmeal(setmeal);
         List<SetmealDish> setmealDishes = setmealDTO.getSetmealDishes();
-        if(setmealDishes == null || setmealDishes.size() == 0)return;
+        if(setmealDishes == null || setmealDishes.size() == 0){
+            menuMessagePublisher.sendMenuRefresh("setmeal", "add", setmeal.getId());
+            return;
+        }
         setmealDishes.forEach(dish -> dish.setSetmealId(setmeal.getId()));
         setmealDishMapper.addSetmealDish(setmealDishes);
+        menuMessagePublisher.sendMenuRefresh("setmeal", "add", setmeal.getId());
     }
 
     @Override
@@ -68,6 +78,7 @@ public class SetmealServiceImpl implements SetmealService {
                 .id(id)
                 .build();
         setmealMapper.update(setmeal);
+        menuMessagePublisher.sendMenuRefresh("setmeal", "status", id);
     }
 
     @Override
@@ -86,6 +97,7 @@ public class SetmealServiceImpl implements SetmealService {
         }
         setmealMapper.delete(ids);
         setmealDishMapper.delete(ids);
+        menuMessagePublisher.sendMenuRefresh("setmeal", "delete", null);
     }
 
     @Override
@@ -95,9 +107,13 @@ public class SetmealServiceImpl implements SetmealService {
         setmealMapper.update(setmeal);
         setmealDishMapper.delete(Collections.singletonList(setmealDTO.getId()));
         List<SetmealDish> setmealDishes = setmealDTO.getSetmealDishes();
-        if(setmealDishes == null || setmealDishes.size() == 0)return;
+        if(setmealDishes == null || setmealDishes.size() == 0){
+            menuMessagePublisher.sendMenuRefresh("setmeal", "update", setmealDTO.getId());
+            return;
+        }
         setmealDishes.forEach(dish -> dish.setSetmealId(setmealDTO.getId()));
         setmealDishMapper.addSetmealDish(setmealDishes);
+        menuMessagePublisher.sendMenuRefresh("setmeal", "update", setmealDTO.getId());
     }
 
     @Override

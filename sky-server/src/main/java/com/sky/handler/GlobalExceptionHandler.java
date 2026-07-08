@@ -43,4 +43,10 @@ public class GlobalExceptionHandler {
         return Result.error(message);
     }
 
+    @ExceptionHandler
+    public Result illegalArgumentExceptionHandler(IllegalArgumentException exception) {
+        log.error("参数异常：{}", exception.getMessage());
+        return Result.error(exception.getMessage());
+    }
+
 }

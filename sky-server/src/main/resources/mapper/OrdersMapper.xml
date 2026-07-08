@@ -35,7 +35,7 @@
             </if>
         </where>
     </select>
-    <select id="selectByPage" resultType="Orders">
+    <select id="selectByPage" resultType="com.sky.entity.Orders">
         select * from orders
             <where>
                 <if test="status != null">
@@ -55,7 +55,7 @@
                 </if>
             </where>
     </select>
-    <select id="select" resultType="Orders">
+    <select id="select" resultType="com.sky.entity.Orders">
         select * from orders
             <where>
                 <if test="id != null">

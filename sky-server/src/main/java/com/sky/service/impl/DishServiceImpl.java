@@ -1,19 +1,19 @@
 package com.sky.service.impl;
 
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.sky.constant.MessageConstant;
 import com.sky.constant.StatusConstant;
 import com.sky.dto.DishDTO;
 import com.sky.dto.DishPageQueryDTO;
+import com.sky.entity.AddressBook;
 import com.sky.entity.Category;
 import com.sky.entity.Dish;
 import com.sky.entity.DishFlavor;
 import com.sky.exception.DeletionNotAllowedException;
-import com.sky.mapper.DishFlavorMapper;
-import com.sky.mapper.DishMapper;
-import com.sky.mapper.SetmealDishMapper;
-import com.sky.mapper.SetmealMapper;
+import com.sky.mapper.*;
+import com.sky.mq.MenuMessagePublisher;
 import com.sky.result.PageResult;
 import com.sky.service.DishService;
 import com.sky.vo.DishVO;
@@ -30,7 +30,7 @@ import java.util.List;
 
 @Slf4j
 @Service
-public class DishServiceImpl implements  DishService {
+public class DishServiceImpl extends ServiceImpl<DishMapper, Dish> implements  DishService {
 
     @Autowired
     private SetmealDishMapper setmealDishMapper;
@@ -40,6 +40,8 @@ public class DishServiceImpl implements  DishService {
     private DishMapper dishMapper;
     @Autowired
     private RedisTemplate<String,Object> redisTemplate;
+    @Autowired
+    private MenuMessagePublisher menuMessagePublisher;
     @Override
     @Transactional(propagation =  Propagation.REQUIRED,rollbackFor = Exception.class)
     public void addDish(DishDTO dishDTO) {
@@ -52,6 +54,7 @@ public class DishServiceImpl implements  DishService {
             if(flavors != null && flavors.size() > 0)
             flavors.forEach(flavor -> flavor.setDishId(id));
             dishMapper.addDishFlavors(flavors);
+            menuMessagePublisher.sendMenuRefresh("dish", "add", id);
         } finally {
 
         }
@@ -73,6 +76,7 @@ public class DishServiceImpl implements  DishService {
         if(sids != null && sids.size() > 0) throw new DeletionNotAllowedException(MessageConstant.DISH_BE_RELATED_BY_SETMEAL);
         dishFlavorMapper.deleteDishFlavorByIds(ids);
         dishMapper.deleteDishByIds(ids);
+        menuMessagePublisher.sendMenuRefresh("dish", "delete", null);
     }
 
     @Override
@@ -82,6 +86,7 @@ public class DishServiceImpl implements  DishService {
                         .id(id)
                         .build();
         dishMapper.update(dish);
+        menuMessagePublisher.sendMenuRefresh("dish", "status", id);
     }
 
     @Override
@@ -123,5 +128,6 @@ public class DishServiceImpl implements  DishService {
             dishDTO.getFlavors().forEach(flavor -> flavor.setDishId(dish.getId()));
             dishFlavorMapper.insert(dishDTO.getFlavors());
         }
+        menuMessagePublisher.sendMenuRefresh("dish", "update", dishDTO.getId());
     }
 }

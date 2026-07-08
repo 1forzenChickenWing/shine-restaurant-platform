@@ -2,6 +2,7 @@ package com.sky.service.impl;
 
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.sky.constant.MessageConstant;
@@ -13,10 +14,12 @@ import com.sky.entity.*;
 import com.sky.exception.AddressBookBusinessException;
 import com.sky.exception.OrderBusinessException;
 import com.sky.exception.ShoppingCartBusinessException;
+import com.sky.lock.RateLimiter;
 import com.sky.mapper.AddressBookMapper;
 import com.sky.mapper.OrderDetailMapper;
 import com.sky.mapper.OrdersMapper;
 import com.sky.mapper.ShoppingCartMapper;
+import com.sky.mq.OrderMessagePublisher;
 import com.sky.result.PageResult;
 import com.sky.service.OrderService;
 import com.sky.service.UserService;
@@ -26,22 +29,27 @@ import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderStatisticsVO;
 import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
-import com.sky.websocket.WebSocketServer;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Slf4j
 @Service
-public class OrderServiceImpl implements OrderService {
+public class OrderServiceImpl extends ServiceImpl<OrdersMapper,Orders> implements OrderService {
 
     @Autowired
     private ShoppingCartMapper shoppingCartMapper;
@@ -60,11 +68,49 @@ public class OrderServiceImpl implements OrderService {
     @Value("${sky.baidu.ak}")
     private String baiduMapAK;
     @Autowired
-    private WebSocketServer webSocketServer;
+    private OrderMessagePublisher orderMessagePublisher;
+    @Autowired
+    private RedissonClient redissonClient;
+    @Autowired
+    private RateLimiter rateLimiter;
+    @Autowired
+    private PlatformTransactionManager transactionManager;
+    private TransactionTemplate transactionTemplate;
+
+    @PostConstruct
+    private void initTransactionTemplate() {
+        // 编程式事务：把下单事务包在 Redisson 锁内部，保证"先拿锁 -> 开事务 -> 提交事务 -> 释放锁"的顺序，
+        // 避免"锁释放早于事务提交"导致下一个请求读到未提交的购物车数据，产生重复订单。
+        this.transactionTemplate = new TransactionTemplate(transactionManager);
+    }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public OrderSubmitVO submit(OrdersSubmitDTO ordersSubmitDTO) {
+        // 防重提交：同一用户同时只允许一笔下单在处理。
+        // 锁在事务外 —— 先拿锁，再用 TransactionTemplate 开事务，事务提交后才在 finally 释放锁。
+        Long userId = BaseContext.getCurrentId();
+        RLock lock = redissonClient.getLock("order:submit:lock:" + userId);
+        boolean acquired;
+        try {
+            // waitTime=0：第二次重复提交立刻失败，让用户明确感知"请勿重复提交"，而不是排队等待。
+            acquired = lock.tryLock(0, 15, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new OrderBusinessException(MessageConstant.ORDER_REPEAT_SUBMIT);
+        }
+        if (!acquired) {
+            throw new OrderBusinessException(MessageConstant.ORDER_REPEAT_SUBMIT);
+        }
+        try {
+            return transactionTemplate.execute(status -> doSubmit(ordersSubmitDTO));
+        } finally {
+            if (lock.isHeldByCurrentThread()) {
+                lock.unlock();
+            }
+        }
+    }
+
+    private OrderSubmitVO doSubmit(OrdersSubmitDTO ordersSubmitDTO) {
         AddressBook addressBook = addressBookMapper.queryById(ordersSubmitDTO.getAddressBookId());
         if(addressBook == null)
             throw new AddressBookBusinessException(MessageConstant.ADDRESS_BOOK_IS_NULL);
@@ -158,7 +204,7 @@ public class OrderServiceImpl implements OrderService {
 
 //        JSONObject jsonObject = weChatPayUtil.pay(ordersPaymentDTO.getOrderNumber(),
 //                new BigDecimal(0.01),
-//                "苍穹外卖订单",
+//                "智能餐饮订单",
 //                user.getOpenid());
         JSONObject jsonObject = new JSONObject();
         jsonObject.put("code","ORDERPAI");
@@ -182,14 +228,13 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public void paySuccess(String outTradeNo) throws Exception {
 
-        Long userId = BaseContext.getCurrentId();
-
-
         List<Orders> ordersList = ordersMapper.select(Orders.builder()
                 .number(outTradeNo)
-                .userId(userId)
                 .build()
         );
+        if(ordersList == null || ordersList.isEmpty()){
+            throw new OrderBusinessException(MessageConstant.ORDER_NOT_FOUND);
+        }
         Orders orders = ordersList.get(0);
 
         Orders orders1 = Orders.builder()
@@ -200,14 +245,7 @@ public class OrderServiceImpl implements OrderService {
                 .build();
         ordersMapper.update(orders1);
 
-        Map<String,Object> map = new HashMap<>();
-        map.put("type",1);
-        map.put("orderId",orders1.getId());
-        map.put("content","订单号："+orders.getNumber());
-
-        String jsonString = JSONObject.toJSONString(map);
-
-        webSocketServer.sentTOAllClient(jsonString);
+        orderMessagePublisher.sendOrderPaid(orders.getId(), orders.getNumber());
     }
 
     @Override
@@ -274,15 +312,18 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public void reminder(Long id) throws Exception {
+        // 催单限流：同一用户对同一订单 60 秒内最多 3 次，防止刷接口打扰商家。
+        // 用 Lua 脚本保证"计数 + 判阈值 + 设过期"原子执行，避免并发下两条请求都读到未超限而双双放行。
+        Long userId = BaseContext.getCurrentId();
+        boolean allowed = rateLimiter.tryAcquire(
+                "order:reminder:limit:" + userId + ":" + id, 3, 60);
+        if (!allowed) {
+            throw new OrderBusinessException(MessageConstant.ORDER_REMINDER_TOO_FREQUENT);
+        }
         List<Orders> select = ordersMapper.select(Orders.builder().id(id).build());
         if(select == null || select.isEmpty())throw new OrderBusinessException(MessageConstant.ORDER_NOT_FOUND);
         Orders orders = select.get(0);
-        Map<String,Object> map = new HashMap<>();
-        map.put("type",2);
-        map.put("orderId",id);
-        map.put("content",orders.getNumber());
-        String jsonString = JSONObject.toJSONString(map);
-        webSocketServer.sentTOAllClient(jsonString);
+        orderMessagePublisher.sendOrderReminder(id, orders.getNumber());
     }
 
     private void checkOutOfRange(String address){

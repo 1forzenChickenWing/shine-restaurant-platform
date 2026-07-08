@@ -32,4 +32,6 @@ public class MessageConstant {
     public static final String ADDRESS_ANALYSIS_FAILED = "地址解析失败";
     public static final String ADDRESS_PLANNING_FAILED = "地址规划失败";
     public static final String BEYOND_ESCOPE = "超出配送范围";
+    public static final String ORDER_REPEAT_SUBMIT = "下单处理中，请勿重复提交";
+    public static final String ORDER_REMINDER_TOO_FREQUENT = "催单太频繁，请稍后再试";
 }

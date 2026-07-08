@@ -1,5 +1,6 @@
 package com.sky.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.github.pagehelper.Page;
 import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.entity.Orders;
@@ -12,9 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 @Mapper
-public interface OrdersMapper {
-
-    void insert(Orders orders);
+public interface OrdersMapper extends BaseMapper<Orders> {
 
     @Select("select * from orders where id = #{id}")
     Orders queryById(Long id);

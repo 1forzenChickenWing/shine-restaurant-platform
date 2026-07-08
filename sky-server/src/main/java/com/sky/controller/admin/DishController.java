@@ -17,10 +17,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Set;
 
 @Slf4j
 @RequestMapping("/admin/dish")
@@ -88,6 +90,14 @@ public class DishController {
     }
 
     private void cleanCache(String pattern){
-        redisTemplate.delete(redisTemplate.keys(pattern));
+        try {
+            Set keys = redisTemplate.keys(pattern);
+            if (keys != null && !keys.isEmpty()) {
+                redisTemplate.delete(keys);
+            }
+        } catch (RedisConnectionFailureException e) {
+            log.warn("Redis unavailable, skip manual dish cache clean. pattern={}, error={}: {}",
+                    pattern, e.getClass().getSimpleName(), e.getMessage());
+        }
     }
 }

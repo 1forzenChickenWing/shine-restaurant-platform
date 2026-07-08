@@ -1,5 +1,6 @@
 package com.sky.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.github.pagehelper.Page;
 import com.sky.ano.AutoFill;
 import com.sky.dto.DishPageQueryDTO;
@@ -16,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Mapper
-public interface DishMapper {
+public interface DishMapper extends BaseMapper<Dish>{
     @Select("select count(category_id) from dish where category_id = #{id}")
     Integer queryCountByCatId(Integer id);
     @AutoFill(OperationType.INSERT)

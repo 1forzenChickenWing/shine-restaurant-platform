@@ -1,5 +1,6 @@
 package com.sky.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.sky.entity.OrderDetail;
 import com.sky.entity.SalesTop10;
 import org.apache.ibatis.annotations.Delete;
@@ -10,7 +11,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @Mapper
-public interface OrderDetailMapper {
+public interface OrderDetailMapper extends BaseMapper<OrderDetail> {
     void insertBatch(List<OrderDetail> list);
 
     @Select("select * from order_detail where order_id = #{id}")

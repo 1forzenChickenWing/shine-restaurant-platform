@@ -1,6 +1,5 @@
 package com.sky.ano;
 
-import com.alibaba.druid.proxy.jdbc.JdbcParameter;
 import com.sky.enumeration.OperationType;
 
 import java.lang.annotation.ElementType;
